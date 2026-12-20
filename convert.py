@@ -8,8 +8,8 @@ TARGET_HEIGHT = 480
 ROW_BYTES = TARGET_WIDTH // 8  # 100 bajtů na řádek
 BUF_SIZE = ROW_BYTES * TARGET_HEIGHT  # 48 000 bajtů
 
-RED_MIN_R = 100
-RED_MIN_DIFF = 55
+RED_MIN_R = 140
+RED_MIN_DIFF = 100
 BW_LUMA_THRESHOLD = 100
 
 
@@ -71,8 +71,13 @@ def convert_png_to_bin(png_path: str, bin_path: str, save_debug: bool = True) ->
             else:
                 bw_buffer[byte_idx] |= mask   # Bílá
 
-            # Detekce červené (včetně poloprůhledných/sloupcových akcentů)
-            is_red = (r >= RED_MIN_R) and ((r - max(g, b)) >= RED_MIN_DIFF)
+       # Detekce sytě červené (včetně poloprůhledných sloupců, ale bez šedých hran textu)
+            is_red = (
+                (r >= 140)
+                and (g < 75)
+                and (b < 75)
+                and ((r - max(g, b)) >= 95)
+            )
             if is_red:
                 red_buffer[byte_idx] |= mask
                 red_pixels += 1
